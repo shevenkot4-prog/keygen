@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#4f46e5" />
+    <meta name="application-name" content="NEXUSL POS">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>NEXUSL POS</title>
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/1827/1827347.png">
+    
+    <!-- Polyfill inmediato de process para evitar errores de librerías externas -->
+    <script>
+      window.process = { 
+        env: { NODE_ENV: 'production' },
+        nextTick: function(fn) { setTimeout(fn, 0); },
+        stdout: { write: function() {} },
+        stderr: { write: function() {} }
+      };
+      
+      // SEGURIDAD: Prevenir click derecho y atajos de inspección en navegador
+      if (window.location.hostname !== 'localhost') {
+        document.addEventListener('contextmenu', event => event.preventDefault());
+        document.onkeydown = function(e) {
+          if (e.keyCode == 123) { return false; } // F12
+          if (e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) { return false; } // Ctrl+Shift+I
+          if (e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) { return false; } // Ctrl+Shift+J
+          if (e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) { return false; } // Ctrl+U
+        };
+      }
+    </script>
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons|Material+Icons+Round" rel="stylesheet">
+    
+    <style>
+      :root {
+        --sat: env(safe-area-inset-top);
+        --sab: env(safe-area-inset-bottom);
+        --p-h: 243; --p-s: 75%; --p-l: 59%;
+      }
+      html, body {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        background-color: #0f172a;
+        height: 100dvh; width: 100vw;
+        overflow: hidden; margin: 0; padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #root { height: 100dvh; width: 100%; overflow: hidden; }
+      
+      .initial-loader {
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        height: 100%; gap: 24px; color: #6366f1; background-color: #f8fafc;
+      }
+      @media (prefers-color-scheme: dark) {
+        .initial-loader { background-color: #0f172a; }
+      }
+      .spinner {
+        width: 48px; height: 48px; border: 4px solid rgba(99, 102, 241, 0.2);
+        border-top-color: #6366f1; border-radius: 50%;
+        animation: spin 0.8s ease-in-out infinite;
+      }
+      .logo-text {
+        font-weight: 800; font-size: 14px; letter-spacing: 3px; 
+        text-transform: uppercase; color: #6366f1;
+        animation: pulse 2s infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+    </style>
+    <link rel="stylesheet" href="/index.css">
+</head>
+  <body class="bg-gray-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100">
+    <div id="root">
+      <div class="initial-loader">
+        <div class="spinner"></div>
+        <p class="logo-text">NSL POS</p>
+      </div>
+    </div>
+    <script type="module" src="./index.tsx"></script>
+</body>
+</html>
