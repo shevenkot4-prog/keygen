@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS Admin | Generador de Licencias</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-900 text-white min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-md bg-slate-800 rounded-3xl p-8 shadow-2xl border border-slate-700">
+        <div class="text-center mb-8">
+            <div class="w-16 h-16 bg-indigo-600 rounded-2xl mx-auto flex items-center justify-center mb-4 shadow-lg shadow-indigo-500/50">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
+            </div>
+            <h1 class="text-2xl font-black uppercase tracking-tight">Nexus KeyGen</h1>
+            <p class="text-slate-400 text-sm font-medium">Panel de Administración Seguro (Conectado a Backend)</p>
+        </div>
+
+        <form id="keygenForm" class="space-y-5">
+            
+            <!-- CLIENTE -->
+            <div>
+                <label class="block text-xs font-bold text-indigo-400 uppercase tracking-wider mb-2">ID Cliente (RIF)</label>
+                <input type="text" id="rif" required placeholder="Ej: J-12345678-0" 
+                    class="w-full bg-slate-900 border border-slate-600 rounded-xl p-4 text-white font-mono font-bold focus:border-indigo-500 focus:outline-none transition-colors">
+            </div>
+
+            <!-- DISPOSITIVO -->
+            <div>
+                <label class="block text-xs font-bold text-indigo-400 uppercase tracking-wider mb-2">ID Dispositivo (Fingerprint)</label>
+                <input type="text" id="deviceId" required placeholder="Pegar ID del dispositivo..." 
+                    class="w-full bg-slate-900 border border-slate-600 rounded-xl p-4 text-white font-mono font-bold focus:border-indigo-500 focus:outline-none transition-colors">
+            </div>
+
+            <!-- API KEY -->
+            <div>
+                <label class="block text-xs font-bold text-red-400 uppercase tracking-wider mb-2">Admin Key (Backend Auth)</label>
+                <input type="password" id="apiKey" required placeholder="Clave Maestra del Servidor" 
+                    class="w-full bg-slate-900 border border-slate-600 rounded-xl p-4 text-white font-mono font-bold focus:border-red-500 focus:outline-none transition-colors">
+            </div>
+
+            <!-- PLAN -->
+            <div>
+                <label class="block text-xs font-bold text-indigo-400 uppercase tracking-wider mb-2">Nivel de Plan</label>
+                <div class="grid grid-cols-3 gap-2">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="plan" value="SILVER" class="peer sr-only" checked>
+                        <div class="bg-slate-700 peer-checked:bg-slate-300 peer-checked:text-slate-900 text-slate-400 rounded-xl py-3 text-center text-xs font-black uppercase transition-all">Plata</div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="plan" value="GOLD" class="peer sr-only">
+                        <div class="bg-slate-700 peer-checked:bg-yellow-500 peer-checked:text-yellow-900 text-slate-400 rounded-xl py-3 text-center text-xs font-black uppercase transition-all">Oro</div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="plan" value="DIAMOND" class="peer sr-only">
+                        <div class="bg-slate-700 peer-checked:bg-cyan-500 peer-checked:text-white text-slate-400 rounded-xl py-3 text-center text-xs font-black uppercase transition-all">Diamante</div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- DURACIÓN -->
+            <div>
+                <label class="block text-xs font-bold text-indigo-400 uppercase tracking-wider mb-2">Duración</label>
+                <select id="duration" class="w-full bg-slate-900 border border-slate-600 rounded-xl p-3 text-white font-bold focus:border-indigo-500 outline-none">
+                    <option value="30">1 Mes (30 días)</option>
+                    <option value="90">3 Meses (90 días)</option>
+                    <option value="180">6 Meses (180 días)</option>
+                    <option value="365" selected>1 Año (365 días)</option>
+                    <option value="36500">Licencia Vitalicia</option>
+                </select>
+            </div>
+
+            <button type="submit" id="submitBtn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-black py-4 rounded-xl uppercase tracking-widest shadow-lg shadow-indigo-500/30 transition-all active:scale-95">
+                Generar Licencia
+            </button>
+        </form>
+
+        <!-- RESULTADO -->
+        <div id="resultArea" class="hidden mt-8 pt-6 border-t border-slate-700 text-center animate-fade-in">
+            <p class="text-xs font-bold text-emerald-400 uppercase mb-2">Licencia Generada (Firmada ECDSA)</p>
+            <div class="bg-black/30 p-4 rounded-2xl border border-dashed border-slate-600 relative group cursor-pointer" onclick="copyKey()">
+                <code id="generatedKey" class="text-sm font-mono text-white break-all"></code>
+                <div class="absolute inset-0 bg-indigo-600/90 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl font-bold">
+                    Copiar al Portapapeles
+                </div>
+            </div>
+            <p class="text-[10px] text-slate-500 mt-2">Esta clave solo funcionará en el dispositivo indicado.</p>
+        </div>
+        
+        <div id="errorArea" class="hidden mt-4 p-4 bg-red-900/50 rounded-xl text-center border border-red-700">
+            <p id="errorMsg" class="text-xs font-bold text-red-200 uppercase"></p>
+        </div>
+
+    </div>
+
+    <script>
+        // CONFIGURACIÓN: URL DEL BACKEND
+        const BACKEND_URL = "http://localhost:3000/api/license/generate";
+
+        document.getElementById('keygenForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const btn = document.getElementById('submitBtn');
+            const errorArea = document.getElementById('errorArea');
+            const resultArea = document.getElementById('resultArea');
+            
+            btn.disabled = true;
+            btn.innerText = "Generando...";
+            errorArea.classList.add('hidden');
+            resultArea.classList.add('hidden');
+
+            const payload = {
+                rif: document.getElementById('rif').value.trim(),
+                deviceId: document.getElementById('deviceId').value.trim(),
+                plan: document.querySelector('input[name="plan"]:checked').value,
+                durationDays: document.getElementById('duration').value
+            };
+            
+            const apiKey = document.getElementById('apiKey').value.trim();
+
+            try {
+                const res = await fetch(BACKEND_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': apiKey // Enviar clave de admin
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    document.getElementById('generatedKey').textContent = data.licenseKey;
+                    resultArea.classList.remove('hidden');
+                } else {
+                    throw new Error(data.error || "Error desconocido");
+                }
+            } catch (err) {
+                document.getElementById('errorMsg').textContent = err.message;
+                errorArea.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Generar Licencia";
+            }
+        });
+
+        function copyKey() {
+            const key = document.getElementById('generatedKey').textContent;
+            navigator.clipboard.writeText(key);
+            alert("Licencia copiada!");
+        }
+    </script>
+</body>
+</html>
